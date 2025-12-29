@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Hola — efecto hacker colorido</title>
+<style>
+  :root{
+    --bg1: #00110b;
+    --bg2: #021f12;
+    --neon: #00ff66;
+    --accent1: #7afcff;
+    --accent2: #a8ff60;
+    --accent3: #ff6ef7;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, "Roboto Mono", "Courier New", monospace;
+  }
+
+  html,body{height:100%;margin:0;background:linear-gradient(120deg,var(--bg1),var(--bg2));font-family:var(--mono);overflow:hidden;color:var(--neon)}
+
+  /* animated gradient fog */
+  .bg-fog{
+    position:fixed;inset:0;
+    background:
+      radial-gradient(600px 400px at 10% 20%, rgba(122,252,255,0.06), transparent 10%),
+      radial-gradient(700px 350px at 85% 80%, rgba(168,255,96,0.05), transparent 12%),
+      radial-gradient(500px 500px at 50% 50%, rgba(255,110,247,0.03), transparent 18%);
+    mix-blend-mode: screen;
+    animation: fogShift 12s linear infinite;
+    pointer-events:none;
+  }
+  @keyframes fogShift{
+    0%{transform:translate3d(0,0,0) scale(1)}
+    50%{transform:translate3d(-8px,6px,0) scale(1.03)}
+    100%{transform:translate3d(0,0,0) scale(1)}
+  }
+
+  /* colorful floating blobs */
+  .blob {
+    position: absolute;
+    width: 220px;
+    height: 220px;
+    filter: blur(40px);
+    opacity: 0.55;
+    border-radius: 50%;
+    mix-blend-mode: screen;
+    animation: floaty 9s ease-in-out infinite;
+  }
+  .b1 { background: linear-gradient(135deg, rgba(122,252,255,0.9), rgba(0,255,150,0.6)); left: 5%; top: 10%; animation-delay: 0s; }
+  .b2 { background: linear-gradient(135deg, rgba(168,255,96,0.9), rgba(160,160,255,0.5)); right: 7%; bottom: 8%; width:280px;height:280px; animation-delay: 2s; }
+  .b3 { background: linear-gradient(135deg, rgba(255,110,247,0.9), rgba(120,220,255,0.5)); left: 40%; bottom: 20%; width:300px;height:300px; animation-delay: 4s; }
+  @keyframes floaty{
+    0%{transform:translateY(0) translateX(0) scale(1)}
+    50%{transform:translateY(-28px) translateX(18px) scale(1.03)}
+    100%{transform:translateY(0) translateX(0) scale(1)}
+  }
+
+  /* centered container */
+  .wrap {
+    position:relative;
+    z-index:3;
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding:40px;
+  }
+
+  /* big hacker text */
+  .title {
+    color:var(--neon);
+    font-size: clamp(48px, 12vw, 160px);
+    letter-spacing: 0.06em;
+    line-height: 0.9;
+    position:relative;
+    text-transform:lowercase;
+    text-shadow:
+      0 0 6px rgba(0,255,102,0.25),
+      0 8px 30px rgba(0,255,102,0.06);
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* glitch layers using pseudo elements */
+  .title::before,
+  .title::after{
+    content: attr(data-text);
+    position:absolute;left:0;top:0;
+    width:100%;height:100%;
+    overflow:visible;
+    clip-path: inset(0 0 0 0);
+    transform-origin:center;
+    pointer-events:none;
+    opacity:0.85;
+  }
+  .title::before{
+    color:var(--accent1);
+    mix-blend-mode: screen;
+    left:2px;
+    text-shadow: -2px 0 6px rgba(122,252,255,0.3);
+    animation: glitch1 2.9s infinite linear;
+  }
+  .title::after{
+    color:var(--accent3);
+    mix-blend-mode: screen;
+    left:-2px;
+    text-shadow: 2px 0 6px rgba(255,110,247,0.25);
+    animation: glitch2 3.3s infinite linear;
+  }
+
+  @keyframes glitch1{
+    0%{transform:translate(0,0) skewX(0) scale(1)}
+    20%{transform:translate(-6px,-2px) skewX(-2deg)}
+    40%{transform:translate(6px,2px) skewX(1deg)}
+    60%{transform:translate(-3px,1px) skewX(-1deg)}
+    80%{transform:translate(0,0)}
+    100%{transform:translate(0,0)}
+  }
+  @keyframes glitch2{
+    0%{transform:translate(0,0) skewX(0)}
+    15%{transform:translate(4px,3px) skewX(2deg)}
+    35%{transform:translate(-5px,-2px) skewX(-1deg)}
+    55%{transform:translate(2px,-3px)}
+    75%{transform:translate(0,2px)}
+    100%{transform:translate(0,0)}
+  }
+
+  /* subtle scanline + noise */
+  .scanline::before{
+    content:'';
+    position:fixed;inset:0;
+    background-image: linear-gradient(rgba(0,0,0,0.02) 50%, rgba(255,255,255,0.00) 51%);
+    background-size: 100% 3px;
+    z-index:2;pointer-events:none;mix-blend-mode: overlay;
+  }
+
+  /* matrix-ish falling chars canvas */
+  canvas#matrix {
+    position: fixed;
+    inset:0;
+    z-index:1;
+    opacity:0.22;
+    mix-blend-mode: screen;
+    pointer-events:none;
+    filter: blur(0.4px) contrast(1.1);
+  }
+
+  /* small subtitle */
+  .sub {
+    margin-top:12px;
+    font-size:clamp(12px,2.4vw,18px);
+    color:rgba(160,255,170,0.9);
+    text-shadow: 0 0 8px rgba(0,255,102,0.06);
+    opacity:0.95;
+  }
+
+  /* responsive tweak */
+  @media (max-width:600px){
+    .b2,.b3{display:none}
+  }
+</style>
+</head>
+<body class="scanline">
+  <div class="bg-fog" aria-hidden="true"></div>
+  <div class="blob b1" aria-hidden="true"></div>
+  <div class="blob b2" aria-hidden="true"></div>
+  <div class="blob b3" aria-hidden="true"></div>
+
+  <canvas id="matrix" aria-hidden="true"></canvas>
+
+  <main class="wrap" role="main">
+    <div>
+      <h1 class="title" data-text="hola">hola</h1>
+      <div class="sub">— Bienvenido —</div>
+    </div>
+  </main>
+
+<script>
+/* MATRIX RAIN SCRIPT: draws falling green characters for ambiance */
+(function(){
+  const canvas = document.getElementById('matrix');
+  const ctx = canvas.getContext('2d');
+  let w = canvas.width = innerWidth;
+  let h = canvas.height = innerHeight;
+  const cols = Math.floor(w / 18);
+  const yPos = new Array(cols).fill(0);
+
+  const chars = '01@#%&*+-=<>ABCDEFGHIJKLMNOPQRSTUVWXabcdefghijklmnopqrstuvwx¿¡!()?[]{}';
+  function resize(){
+    w = canvas.width = innerWidth;
+    h = canvas.height = innerHeight;
+  }
+  addEventListener('resize', resize);
+
+  function draw(){
+    ctx.fillStyle = 'rgba(0,8,4,0.12)';
+    ctx.fillRect(0,0,w,h);
+    ctx.font = '14px '+getComputedStyle(document.documentElement).getPropertyValue('--mono').trim() || 'monospace';
+    for(let i=0;i<yPos.length;i++){
+      const text = chars.charAt(Math.floor(Math.random()*chars.length));
+      const x = i * 18;
+      const y = yPos[i] * 18;
+      // glow
+      ctx.fillStyle = 'rgba(0,255,120,0.06)'; ctx.fillText(text,x,y);
+      ctx.fillStyle = 'rgba(0,255,102,0.95)'; ctx.fillText(text,x,y);
+      if(y > h + Math.random()*10000) yPos[i]=0;
+      else yPos[i] += Math.random()*0.9 + 0.3;
+    }
+    requestAnimationFrame(draw);
+  }
+
+  // initialize y positions randomly
+  for(let i=0;i<yPos.length;i++) yPos[i] = Math.random()*h/18;
+  draw();
+})();
+
+/* small accessibility: keyboard toggles reduced motion */
+(function(){
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(prefersReduced){
+    document.documentElement.style.setProperty('--fog-opacity', '0');
+    // stop heavy animations if needed
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Te amo 100%</title>
+<style>
+  :root{
+    --bg1: #2b0b2f;
+    --bg2: #ff4f7a;
+    --accent: #ff3366;
+  }
+
+  body{
+    margin:0;
+    height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family: "Segoe UI", sans-serif;
+    background: radial-gradient(circle at top left,#ff8bb1 0%, #4a0f3a 50%, #2b0b2f 100%);
+    overflow:hidden;
+  }
+
+  .heart{
+    position:absolute;
+    width:28px;
+    height:28px;
+    background:var(--accent);
+    transform:rotate(-45deg);
+    animation: floatUp linear infinite;
+    filter: drop-shadow(0 0 6px #ffb6c9);
+  }
+  .heart:before,
+  .heart:after{
+    content:"";
+    position:absolute;
+    width:28px;
+    height:28px;
+    background:var(--accent);
+    border-radius:50%;
+  }
+  .heart:before{ top:-14px; left:0; }
+  .heart:after { left:14px; top:0; }
+
+  @keyframes floatUp {
+    0%{ transform: translateY(100vh) rotate(-45deg) scale(0.8); opacity:1; }
+    100%{ transform: translateY(-120vh) rotate(-45deg) scale(1.2); opacity:0; }
+  }
+
+  .card{
+    text-align:center;
+    background:rgba(255,255,255,0.93);
+    padding:28px 35px;
+    border-radius:18px;
+    box-shadow:0 12px 35px rgba(0,0,0,0.4);
+    z-index:10;
+  }
+
+  .text{
+    font-size:32px;
+    font-weight:700;
+    color:var(--accent);
+    text-shadow:0 2px 0 rgba(0,0,0,0.12);
+    transition:0.25s ease;
+  }
+
+  #final{
+    display:none;
+    font-size:34px;
+    color:#fff;
+    text-shadow:0 0 12px #ff3f7d;
+    animation: appear 1.6s ease both;
+  }
+
+  @keyframes appear {
+    0%{opacity:0;transform:scale(0.2) rotate(-3deg);}
+    70%{opacity:1;transform:scale(1.2);}
+    100%{transform:scale(1);}
+  }
+
+  #neptune{
+    display:none;
+    position:absolute;
+    width:260px;
+    height:260px;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    opacity:0.35;
+    filter:blur(2px) drop-shadow(0 0 22px #00baff);
+    animation: spin 18s linear infinite;
+  }
+
+  @keyframes spin {
+    from{transform:translate(-50%,-50%) rotate(0deg);}
+    to{transform:translate(-50%,-50%) rotate(360deg);}
+  }
+
+  .btn{
+    display:none;
+    margin-top:18px;
+    background:var(--accent);
+    color:#fff;
+    border:none;
+    padding:10px 16px;
+    font-size:20px;
+    border-radius:14px;
+    cursor:pointer;
+    box-shadow:0 4px 12px rgba(0,0,0,0.3);
+    animation: appear 1s ease both;
+  }
+</style>
+</head>
+
+<body>
+
+<img id="neptune" src="https://upload.wikimedia.org/wikipedia/commons/5/56/Neptune_Full.jpg" alt="Neptuno">
+<div id="hearts"></div>
+
+<div class="card">
+  <div class="text" id="message">Te amo 1%</div>
+  <button class="btn" id="revealBtn">💞 Ver más 💞</button>
+  <div id="final">Te quiero de acá a Neptuno en<br>pasitos de hormiga 💞🐜🪐</div>
+</div>
+
+<script>
+  let i = 1;
+  const msg = document.getElementById("message");
+  const btn = document.getElementById("revealBtn");
+  const finalMsg = document.getElementById("final");
+  const neptune = document.getElementById("neptune");
+
+  function update(){
+    if(i <= 100){
+      msg.textContent = "Te amo " + i + "%";
+      msg.style.transform = "scale(1.07)";
+      setTimeout(()=>msg.style.transform="",150);
+      i++;
+    } else {
+      msg.textContent = "¡Te amo 100%! 💘";
+      clearInterval(counter);
+      setTimeout(()=>{
+        btn.style.display="inline-block";
+      },600);
+    }
+  }
+
+  const counter = setInterval(update, 80);
+
+  btn.addEventListener("click", ()=>{
+    explodeHearts(btn);
+    btn.style.display="none";
+    msg.style.display="none";
+    finalMsg.style.display="block";
+    neptune.style.display="block";
+  });
+
+  function explodeHearts(element){
+    const rect = element.getBoundingClientRect();
+    for(let i=0;i<18;i++){
+      const h = document.createElement("div");
+      h.className="heart";
+      h.style.left = rect.left + rect.width/2 + "px";
+      h.style.top = rect.top + rect.height/2 + "px";
+      h.style.animationDuration = 1.2 + Math.random()*1.8 + "s";
+      h.style.opacity = 1;
+      document.body.appendChild(h);
+      setTimeout(()=>h.remove(),2500);
+    }
+  }
+
+  function hearts(){
+    const h = document.createElement("div");
+    h.className="heart";
+    h.style.left = Math.random()*100 + "vw";
+    h.style.animationDuration = 6 + Math.random()*9 + "s";
+    h.style.opacity = Math.random();
+    document.getElementById("hearts").appendChild(h);
+    setTimeout(()=>h.remove(),15000);
+  }
+  setInterval(hearts, 200);
+</script>
+
+</body>
+</html>

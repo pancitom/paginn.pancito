@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Formulario de información</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; }
+    label { display: block; margin-top: 10px; }
+    input, textarea, button { width: 100%; padding: 8px; margin-top: 5px; }
+    button { margin-top: 15px; }
+  </style>
+</head>
+<body>
+  <h1>Enviar información (con consentimiento)</h1>
+
+  <form id="infoForm" onsubmit="return false;">
+    <label>Nombre: <input id="name" type="text" /></label>
+    <label>Correo: <input id="email" type="email" /></label>
+    <label>Mensaje: <textarea id="message"></textarea></label>
+    <label><input id="sendLocation" type="checkbox" /> Incluir mi ubicación (opcional)</label>
+    <button id="btnSend">Enviar</button>
+    <p id="status"></p>
+  </form>
+
+  <script>
+    async function collectData(includeLocation) {
+      const data = {
+        timestamp: new Date().toISOString(),
+        navigator: {
+          userAgent: navigator.userAgent,
+          platform: navigator.platform,
+          language: navigator.language,
+        },
+        screen: { width: screen.width, height: screen.height },
+        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+        form: {
+          name: document.getElementById('name').value,
+          email: document.getElementById('email').value,
+          message: document.getElementById('message').value,
+        },
+        location: null
+      };
+
+      if (includeLocation && navigator.geolocation) {
+        try {
+          const pos = await new Promise((res, rej) =>
+            navigator.geolocation.getCurrentPosition(res, rej, { timeout: 15000 })
+          );
+          data.location = {
+            lat: pos.coords.latitude,
+            lon: pos.coords.longitude,
+            accuracy: pos.coords.accuracy
+          };
+        } catch {
+          data.location = { error: 'sin permiso o error' };
+        }
+      }
+
+      return data;
+    }
+
+    async function sendDataToServer(payload) {
+      const endpoint = 'http://localhost:3000/collect';
+      const resp = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      return resp.ok ? 'Información enviada correctamente' : 'Error al enviar';
+    }
+
+    document.getElementById('btnSend').addEventListener('click', async () => {
+      const includeLocation = document.getElementById('sendLocation').checked;
+      const payload = await collectData(includeLocation);
+      document.getElementById('status').textContent = 'Enviando...';
+      const result = await sendDataToServer(payload);
+      document.getElementById('status').textContent = result;
+    });
+  </scrip</html>
